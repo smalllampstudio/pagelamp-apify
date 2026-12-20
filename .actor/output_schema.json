@@ -5,17 +5,20 @@
     "pages": {
       "title": "Pages",
       "description": "One item per page: url, ok, title, mode, markdown, chars, error.",
-      "template": "{{links.apiDefaultDatasetUrl}}/items"
+      "template": "{{links.apiDefaultDatasetUrl}}/items",
+      "type": "string"
     },
     "llmsTxt": {
       "title": "llms.txt",
       "description": "Index of the pages read (Whole site mode only).",
-      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/llms.txt"
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/llms.txt",
+      "type": "string"
     },
     "llmsFullTxt": {
       "title": "llms-full.txt",
       "description": "All pages in one Markdown file (Whole site mode only).",
-      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/llms-full.txt"
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/llms-full.txt",
+      "type": "string"
     }
   }
 }
