@@ -13,19 +13,72 @@
       "views": {
         "overview": {
           "title": "Pages",
-          "transformation": { "fields": ["url", "title", "chars", "mode", "markdown"] },
+          "transformation": {
+            "fields": [
+              "url",
+              "title",
+              "chars",
+              "mode",
+              "markdown"
+            ]
+          },
           "display": {
             "component": "table",
             "properties": {
-              "url": { "label": "URL", "format": "link" },
-              "title": { "label": "Title", "format": "text" },
-              "chars": { "label": "Characters", "format": "number" },
-              "mode": { "label": "Fetched with", "format": "text" },
-              "markdown": { "label": "Markdown", "format": "text" }
+              "url": {
+                "label": "URL",
+                "format": "link"
+              },
+              "title": {
+                "label": "Title",
+                "format": "text"
+              },
+              "chars": {
+                "label": "Characters",
+                "format": "number"
+              },
+              "mode": {
+                "label": "Fetched with",
+                "format": "text"
+              },
+              "markdown": {
+                "label": "Markdown",
+                "format": "text"
+              }
             }
+          }
+        }
+      },
+      "fields": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "markdown": {
+            "type": "string"
+          },
+          "chars": {
+            "type": "integer"
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       }
     }
-  }
+  },
+  "output": "./output_schema.json"
 }
