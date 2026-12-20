@@ -1,0 +1,42 @@
+{
+  "title": "PageLamp input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "urls": {
+      "title": "Pages",
+      "type": "array",
+      "description": "Pages to read. Used when Whole site is off.",
+      "editor": "stringList",
+      "prefill": ["https://docs.apify.com/platform/actors"]
+    },
+    "site": {
+      "title": "Whole site",
+      "type": "boolean",
+      "description": "Start from the first URL and follow links under the same path, then build llms.txt and llms-full.txt.",
+      "default": false
+    },
+    "maxPages": {
+      "title": "Most pages to read (whole site)",
+      "type": "integer",
+      "description": "Stop after this many pages. You pay per page read.",
+      "default": 50,
+      "minimum": 1,
+      "maximum": 2000
+    },
+    "fullPage": {
+      "title": "Keep menus and footers",
+      "type": "boolean",
+      "description": "Off: main content only. On: the whole page.",
+      "default": false
+    },
+    "maxCharsPerPage": {
+      "title": "Cut each page at",
+      "type": "integer",
+      "description": "Characters per page. 0 means no limit.",
+      "default": 0,
+      "minimum": 0
+    }
+  },
+  "required": ["urls"]
+}

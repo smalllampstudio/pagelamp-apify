@@ -1,0 +1,31 @@
+{
+  "actorSpecification": 1,
+  "name": "pagelamp",
+  "title": "PageLamp: Web Pages and Docs Sites to Markdown for LLMs",
+  "description": "Turn web pages or a whole documentation site into clean Markdown, plus llms.txt and llms-full.txt. Respects robots.txt.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "dockerfile": "../Dockerfile",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "views": {
+        "overview": {
+          "title": "Pages",
+          "transformation": { "fields": ["url", "title", "chars", "mode", "markdown"] },
+          "display": {
+            "component": "table",
+            "properties": {
+              "url": { "label": "URL", "format": "link" },
+              "title": { "label": "Title", "format": "text" },
+              "chars": { "label": "Characters", "format": "number" },
+              "mode": { "label": "Fetched with", "format": "text" },
+              "markdown": { "label": "Markdown", "format": "text" }
+            }
+          }
+        }
+      }
+    }
+  }
+}
