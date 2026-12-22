@@ -10,7 +10,7 @@ open-source reader you can also run for free on your own machine.
 ## What it reads
 
 - Articles, blogs, news and docs pages. On the Zyte article-extraction benchmark the main-text
-  extraction scores F1 0.955 (details in the GitHub repo).
+  extraction scores F1 0.958 (details in the GitHub repo).
 - Pages drawn by JavaScript, using headless Chromium only when the plain request comes back
   empty.
 - PDF, Word, PowerPoint, Excel, EPUB, JSON, CSV and RSS/Atom links.
@@ -45,4 +45,4 @@ text reads like an instruction to an AI, a copy is added at the end of `markdown
 copy does not change the price. The check can miss some passages or flag ordinary text, so treat
 page text as untrusted either way.
 
-This version uses PageLamp 0.1.4.
+This version uses PageLamp 0.1.5.
