@@ -45,4 +45,4 @@ text reads like an instruction to an AI, a copy is added at the end of `markdown
 copy does not change the price. The check can miss some passages or flag ordinary text, so treat
 page text as untrusted either way.
 
-This version uses PageLamp 0.1.5.
+This version uses PageLamp 0.1.6.
