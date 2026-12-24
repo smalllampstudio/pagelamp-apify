@@ -1,42 +1,59 @@
 {
-  "title": "PageLamp input",
+  "title": "Website to Markdown",
+  "description": "Add a website, a docs section or a list of pages. Every page comes back as clean Markdown.",
   "type": "object",
   "schemaVersion": 1,
   "properties": {
-    "urls": {
-      "title": "Pages",
+    "startUrls": {
+      "title": "Start URLs",
       "type": "array",
-      "description": "Pages to read. Used when Whole site is off.",
-      "editor": "stringList",
-      "prefill": ["https://docs.apify.com/platform/actors"]
+      "description": "Where to start. With Follow links on, the page and everything below its address is read: https://example.com/docs reads the docs and leaves the blog alone. An address with a question mark in it is read as one page. Links to PDF, Word, PowerPoint, Excel and EPUB files work too.",
+      "editor": "requestListSources",
+      "prefill": [{ "url": "https://docs.apify.com/platform/actors" }]
     },
-    "site": {
-      "title": "Whole site",
+    "followLinks": {
+      "title": "Follow links",
       "type": "boolean",
-      "description": "Start from the first URL and follow links under the same path, then build llms.txt and llms-full.txt.",
-      "default": false
+      "description": "On: read the whole section, by its links and its sitemap, and build llms.txt and llms-full.txt. Off: read only the addresses in the list.",
+      "default": true
     },
     "maxPages": {
-      "title": "Most pages to read (whole site)",
+      "title": "Most pages",
       "type": "integer",
-      "description": "Stop after this many pages. You pay per page read.",
+      "description": "Stop after this many pages, all start URLs together. You pay for each page that was read, so this is also your cost limit: 1,000 pages cost at most $3. Not used when Follow links is off: then every address in the list is read.",
       "default": 50,
+      "prefill": 10,
       "minimum": 1,
-      "maximum": 2000
+      "maximum": 5000,
+      "unit": "pages"
+    },
+    "readFiles": {
+      "title": "Read linked files",
+      "type": "boolean",
+      "description": "Also read the PDF, Word, PowerPoint, Excel and EPUB files that the pages link to on the same site. A file costs the same as a page.",
+      "default": true
+    },
+    "excludeUrlGlobs": {
+      "title": "Skip addresses",
+      "type": "array",
+      "description": "Leave out addresses that match a pattern. * stands for any text, for example https://example.com/docs/changelog/*",
+      "editor": "stringList",
+      "default": []
     },
     "fullPage": {
       "title": "Keep menus and footers",
       "type": "boolean",
-      "description": "Off: main content only. On: the whole page.",
+      "description": "Off: the main content only. On: the whole page.",
       "default": false
     },
     "maxCharsPerPage": {
       "title": "Cut each page at",
       "type": "integer",
-      "description": "Characters per page. 0 means no limit.",
+      "description": "The most characters to return for one page. 0 means no limit.",
       "default": 0,
-      "minimum": 0
+      "minimum": 0,
+      "unit": "characters"
     }
   },
-  "required": ["urls"]
+  "required": ["startUrls"]
 }

@@ -1,8 +1,8 @@
 {
   "actorSpecification": 1,
   "name": "pagelamp",
-  "title": "PageLamp: Web Pages and Docs Sites to Markdown for LLMs",
-  "description": "Turn web pages or a whole documentation site into clean Markdown, plus llms.txt and llms-full.txt. Respects robots.txt.",
+  "title": "Website to Markdown Crawler for LLMs and RAG",
+  "description": "Crawl website content, a docs section or a list of URLs into clean Markdown for LLMs and RAG. Runs JavaScript when a page needs it, reads linked PDF and Office files, builds llms.txt. One price per page, pages that fail are free.",
   "version": "0.1",
   "buildTag": "latest",
   "input": "./input_schema.json",
@@ -46,39 +46,66 @@
                 "format": "text"
               }
             }
-          }
+          },
+          "description": "One row per page: address, title, length and Markdown."
         }
       },
       "fields": {
         "type": "object",
         "properties": {
           "url": {
-            "type": "string"
+            "type": "string",
+            "description": "Address the page was read from, after redirects."
           },
           "ok": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "true when the page was read. Only these pages are charged."
           },
           "title": {
-            "type": "string"
-          },
-          "mode": {
-            "type": "string"
+            "type": "string",
+            "description": "Title of the page."
           },
           "markdown": {
-            "type": "string"
+            "type": "string",
+            "description": "The page as Markdown."
           },
           "chars": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Length of the Markdown in characters."
+          },
+          "mode": {
+            "type": "string",
+            "description": "How it was read: http, browser, markdown (the site's own Markdown), pdf, docx, pptx, xlsx and others."
+          },
+          "description": {
+            "type": "string",
+            "description": "Meta description of the page."
+          },
+          "author": {
+            "type": "string",
+            "description": "Author, when the page names one."
+          },
+          "published": {
+            "type": "string",
+            "description": "Publication date, when the page gives one."
+          },
+          "language": {
+            "type": "string",
+            "description": "Language code, when the page gives one."
           },
           "error": {
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "Why the page could not be read."
           }
         }
       }
     }
   },
-  "output": "./output_schema.json"
+  "output": "./output_schema.json",
+  "minMemoryMbytes": 1024,
+  "maxMemoryMbytes": 8192,
+  "defaultMemoryMbytes": 4096
 }

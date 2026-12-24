@@ -1,22 +1,22 @@
 {
   "actorOutputSchemaVersion": 1,
-  "title": "PageLamp output",
+  "title": "Website to Markdown output",
   "properties": {
     "pages": {
       "title": "Pages",
-      "description": "One item per page: url, ok, title, mode, markdown, chars, error.",
+      "description": "One item per page: url, title, markdown, chars and more.",
       "template": "{{links.apiDefaultDatasetUrl}}/items",
       "type": "string"
     },
     "llmsTxt": {
       "title": "llms.txt",
-      "description": "Index of the pages read (Whole site mode only).",
+      "description": "List of the pages read, with links (when Follow links is on).",
       "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/llms.txt",
       "type": "string"
     },
     "llmsFullTxt": {
       "title": "llms-full.txt",
-      "description": "All pages in one Markdown file (Whole site mode only).",
+      "description": "All pages in one Markdown file (when Follow links is on).",
       "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/llms-full.txt",
       "type": "string"
     }
