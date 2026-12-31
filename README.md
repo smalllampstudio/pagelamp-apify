@@ -13,8 +13,8 @@ that could not be read are free.
   sites. Headings, lists, tables and code blocks stay.
 - **JavaScript pages.** Most pages are read with a plain request. When that comes back empty, the
   page is opened in Chromium.
-- **Files too.** Links to Word, PowerPoint, Excel and EPUB files come back as Markdown, PDF files
-  as plain text.
+- **Files too.** Links to PDF, Word, PowerPoint, Excel and EPUB files come back as Markdown. PDFs
+  keep their headings, lists and tables.
 - **llms.txt and llms-full.txt** for the pages it read: one file with the list, one with everything.
 - **Only the part you asked for.** Start at `https://example.com/docs` and it reads what is below
   that address, not the blog. The sitemap is used to find pages that nothing links to.
@@ -119,12 +119,19 @@ The run stops shortly before its time limit, saves what it has and tells you so.
 the run options for large sites.
 
 **Which pages can it not read?**
-Pages behind a login or a CAPTCHA, pages that robots.txt asks bots to leave alone, and scanned PDFs
-without a text layer. It uses no proxies, so sites that block data centers may refuse it.
+Pages behind a login or a CAPTCHA, pages that robots.txt asks bots to leave alone, YouTube, and scanned
+PDFs without a text layer. It uses no proxies, so sites that block data centers may refuse it.
 
 **How good is the text?**
-On the Zyte article-extraction benchmark the open-source reader behind it scores F1 0.958, the same as
-trafilatura 2.0. The method is in the [GitHub repository](https://github.com/smalllampstudio/pagelamp).
+On 1,615 web pages of all kinds from WebMainBench, kept out of its training, the open-source reader
+behind it scores 0.846 on average, trafilatura 2.4 scores 0.819. On the 181 news articles of the Zyte
+benchmark it is slightly behind, F1 0.951 against 0.958: it leaves out less of the article and keeps a
+little more of what stands around it. The method is in the
+[GitHub repository](https://github.com/smalllampstudio/pagelamp).
+
+**What is the `note` field?**
+Something you should know about a page that was read. For example, the text was cut at your limit, or
+the main content of the page seems to be missing.
 
 **What is the `hidden` field?**
 Some pages carry text that readers never see but an AI tool still gets. When such text reads like an

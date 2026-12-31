@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 import time
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
@@ -11,7 +12,7 @@ from apify.request_loaders import ApifyRequestList
 from pagelamp import Reader, Settings
 from pagelamp.site import build_llms_full_txt, build_llms_txt
 
-from .crawl import Crawl, same, within
+from .crawl import Crawl, read_all, same, within
 
 EVENT = "page-read"  # one page or file, whatever it took to read it
 MAX_ITEM = 8_000_000  # Apify refuses a dataset item over 9 MB
@@ -24,6 +25,13 @@ TIME = " Stopped before the run's time limit; raise Timeout to read more."
 LIMIT = " Stopped at {} pages; raise Most pages to read more."
 FAILING = " Stopped because most addresses could not be read."
 ONE = " Nothing below this address was found. To read a whole section, start at its folder."
+
+
+# What PageLamp tells the people who run it on their own computer. Nobody can do that here.
+_AT_HOME = re.compile(
+    r"; (?:run `pagelamp setup|you can save it in your browser|add --user-agent|start PageLamp with).*?(?=; |$)"
+    r"|, run `pagelamp setup` once and read it again| \((?:run `pagelamp setup|use --allow-private)[^)]*\)"
+    r"|(?<=expect some wrong letters)\. If it is nonsense.*?(?=; |$)", re.S)
 
 
 async def start_urls(inp: dict) -> list[str]:
@@ -51,8 +59,11 @@ def as_item(page, most: int | None = None) -> dict:
     if len(cut.encode()) > MAX_ITEM:
         cut = cut.encode()[:MAX_ITEM].decode("utf-8", "ignore")
     if len(cut) < len(text):
-        d["note"] = f"cut at {len(cut):,} of {len(text):,} characters"
+        d["note"] = "; ".join(filter(None, [d["note"], f"cut at {len(cut):,} of {len(text):,} characters"]))
     d["markdown"], d["chars"] = cut, len(cut)
+    for key in ("note", "error"):
+        if d.get(key):
+            d[key] = _AT_HOME.sub("", d[key])
     return d
 
 
@@ -127,7 +138,7 @@ async def main() -> None:
                             crawls.remove(crawl)
             else:
                 for i in range(0, len(urls), 8):
-                    pages = await within(reader.read_many(urls[i:i + 8], **opts), deadline)
+                    pages = await within(read_all(reader, urls[i:i + 8], **opts), deadline)
                     if pages is None:
                         note = TIME
                     elif not await keep(pages):
@@ -138,7 +149,7 @@ async def main() -> None:
                 and done[0].mode in ("http", "browser", "markdown") and urlsplit(urls[0]).path.strip("/")):
             note = ONE
         elif not done and failed:
-            note = f" {failed[0].error}."
+            note = f" {as_item(failed[0])['error']}."
 
         if follow and done:
             name = done[0].site_name or done[0].title or urlsplit(urls[0]).netloc

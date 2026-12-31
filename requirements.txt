@@ -1,2 +1,2 @@
 apify>=4.4,<5
-pagelamp==0.1.8
+pagelamp==0.4.0

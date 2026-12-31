@@ -1,3 +1,4 @@
+import asyncio
 import time
 
 import pytest
@@ -5,7 +6,7 @@ from aiohttp import web
 from pagelamp import Reader, Settings
 from pagelamp.core import Page
 
-from src.crawl import Crawl, Scope, links_of, same
+from src.crawl import NO_VIDEOS, Crawl, Scope, is_video_site, links_of, read_all, same
 from src.main import as_item, seconds_left, start_urls
 
 WORDS = "This paragraph is long enough to be the text of the page, and says so in plain words. " * 4
@@ -35,6 +36,8 @@ async def site():
             return html(p, "/docs/")
         if p == "/old/":
             raise web.HTTPFound("/docs/")
+        if p == "/robots.txt" and base.get("wrong"):
+            return web.Response(text="User-agent: *\nDisallow: //[lang]/\n")
         if p == "/robots.txt" and base.get("delay"):
             return web.Response(text=f"User-agent: *\nCrawl-delay: {base['delay']}\n")
         if p == "/sitemap.xml" and base.get("folder"):
@@ -124,6 +127,30 @@ async def test_the_pace_robots_txt_asks_for_is_kept(site):
     assert time.monotonic() - started > 2
 
 
+async def test_a_robots_txt_with_a_mistake_stops_nothing(site):
+    globals()["site"].base["wrong"] = True
+    assert (await run(site + "/docs/"))[1] == ["docs/", "docs/a", "docs/c"]
+
+
+async def test_files_are_read_one_at_a_time_and_stay_in_order():
+    class Fake:
+        now = most = 0
+
+        async def read(self, url, **_):
+            self.now += 1
+            self.most = max(self.most, self.now)
+            await asyncio.sleep(0.01)
+            self.now -= 1
+            return Page(url=url, ok=True)
+
+        async def read_many(self, urls, **_):
+            return [Page(url=u, ok=True) for u in urls]
+
+    urls = ["https://x.com/a.pdf", "https://x.com/b", "https://x.com/pdf/1706", "https://x.com/c.docx", "https://x.com/d"]
+    reader = Fake()
+    assert [p.url for p in await read_all(reader, urls)] == urls and reader.most == 1
+
+
 def test_scope():
     s = Scope("https://x.com/docs/")
     assert "https://x.com/docs/a.md" in s and "https://x.com/assets/a.pdf" in s and "https://x.com/docs" in s
@@ -182,3 +209,36 @@ def test_seconds_left():
     from datetime import datetime, timedelta, timezone
     assert seconds_left(None) is None
     assert 50 < seconds_left(datetime.now(timezone.utc) + timedelta(seconds=60)) <= 60
+
+
+def test_no_advice_for_the_command_line():
+    """Whatever PageLamp says about `pagelamp setup` or its options helps nobody on Apify."""
+    import inspect
+    import re
+
+    from pagelamp import browser, core, pdf
+    said = [core.ROBOTS_ERROR, core.COOKIES_FIRST, core.FAKE_IP_ERROR, pdf.SCANNED, browser.NO_BROWSER,
+            core.PRIVATE_ERROR + " (use --allow-private for your own machine)",
+            core.NO_CONTENT + "; run `pagelamp setup` once and read it again with the headless browser",
+            "if something is missing, run `pagelamp setup` once and read it again",
+            "the site asks automated readers to say who they are; add --user-agent \"Your Name you@example.com\"",
+            "only the first 10,000 of 12,000 pages were read; a picture fills this page. If that is a scan, its "
+            "text is missing here; run `pagelamp setup --ocr` once to read it"]
+    for text in said:
+        for page in (Page(url="u", ok=False, error=text), Page(url="u", ok=True, markdown="x", note=text)):
+            row = as_item(page)
+            left = row["error"] or row["note"]
+            assert len(left) > 20 and not re.search(r"pagelamp |--|`|PAGELAMP", left), left
+    assert "the site asks automated readers to say who they are; " in inspect.getsource(core)  # still said this way
+
+
+async def test_youtube_is_not_read(site):
+    async with Reader(Settings(per_host_delay=0, allow_private_hosts=True)) as reader:
+        videos = ["https://www.youtube.com/watch?v=dQw4w9WgXcQ", "https://youtu.be/dQw4w9WgXcQ"]
+        pages = await read_all(reader, [videos[0], site + "/docs/a", videos[1]])
+        assert [p.ok for p in pages] == [False, True, False] and pages[0].error == NO_VIDEOS
+    assert is_video_site("https://m.youtube.com/@x") and not is_video_site("https://notyoutube.com/")
+
+
+def test_the_note_of_a_cut_page_is_kept():
+    assert as_item(Page(url="u", ok=True, markdown="abcdef", note="a word"), 3)["note"] == "a word; cut at 3 of 6 characters"
