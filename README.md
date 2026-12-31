@@ -105,9 +105,10 @@ for AI agents through the Apify MCP server.
 ## Questions
 
 **How fast is it?**
-In our tests, 60 pages of the Python, FastAPI and Stripe docs took 15 to 30 seconds each. It sends at
-most four requests a second to one site. When it follows links and the site's robots.txt asks for a
-delay, it waits that long, up to 10 seconds.
+In our tests, 60 pages of the Python, FastAPI and Stripe docs took 35 to 75 seconds each, start
+included. A PDF of thousands of pages can take minutes. It sends at most four requests a second to one
+site. When it follows links and the site's robots.txt asks for a delay, it waits that long, up to 10
+seconds.
 
 **Why did I get only one page?**
 The start address was a single article, so nothing is below it. Start at its folder instead:
