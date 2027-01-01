@@ -75,7 +75,7 @@
           },
           "mode": {
             "type": "string",
-            "description": "How it was read: http, browser, markdown (the site's own Markdown), pdf, docx, pptx, xlsx and others."
+            "description": "How it was read: http, browser, markdown (the site's own Markdown), api (what the site publishes for programs), pdf, docx, pptx, xlsx and others."
           },
           "description": {
             "type": "string",
@@ -93,6 +93,10 @@
             "type": "string",
             "description": "Language code, when the page gives one."
           },
+          "note": {
+            "type": "string",
+            "description": "Something to know about a page that was read, for example that its text was cut."
+          },
           "error": {
             "type": [
               "string",
@@ -105,7 +109,7 @@
     }
   },
   "output": "./output_schema.json",
-  "minMemoryMbytes": 1024,
+  "minMemoryMbytes": 2048,
   "maxMemoryMbytes": 8192,
   "defaultMemoryMbytes": 4096
 }

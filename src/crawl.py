@@ -7,11 +7,15 @@ import time
 from collections import deque
 from fnmatch import fnmatch
 from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
+from urllib.robotparser import RobotFileParser
 
 from pagelamp import Reader
+from pagelamp.core import Page
 from pagelamp.site import canonical, in_scope, sitemap_urls
 
 FILES = (".pdf", ".docx", ".pptx", ".xlsx", ".epub")
+VIDEO_SITES = ("youtube.com", "youtu.be", "youtube-nocookie.com")
+NO_VIDEOS = "YouTube pages are not read here"
 BATCH = 8
 GRACE = 15  # seconds the last pages may still take after the deadline
 _MD_LINK = re.compile(r"(?<!!)\[[^\]\n]*\]\(<?([^)\s>]+)")
@@ -76,11 +80,40 @@ class Scope:
         return any(in_scope(same(url), part) for part in self.parts)
 
 
-def crawl_delay(reader: Reader, url: str) -> float:
-    """Seconds between requests that the site's robots.txt asks for, 10 at most; 0 when it doesn't."""
+async def crawl_delay(reader: Reader, url: str) -> float:
+    """Seconds between requests that the site's robots.txt asks for, 10 at most; 0 when it doesn't.
+    PageLamp itself keeps only the rules about what may be read, so the file is read once more."""
     parts = urlsplit(url)
-    parser = reader._robots.get(f"{parts.scheme}://{parts.netloc}", (0, None))[1]
-    return min(10.0, float(parser.crawl_delay(reader._robots_token) or 0)) if parser else 0
+    try:
+        answer, body = await reader._download(f"{parts.scheme}://{parts.netloc}/robots.txt", 10,
+                                              max_bytes=512_000, retry=False)
+        if answer.status_code >= 400:
+            return 0
+        rules = RobotFileParser()
+        rules.parse(body.decode("utf-8", "replace").lstrip("\ufeff").splitlines())
+        return min(10.0, float(rules.crawl_delay(reader._robots_token) or 0))
+    except Exception:  # not there, not readable or written wrongly: the site asks for nothing
+        return 0
+
+
+def is_video_site(url: str) -> bool:
+    host = (urlsplit(url).hostname or "").lower()
+    return any(host == site or host.endswith("." + site) for site in VIDEO_SITES)
+
+
+async def read_all(reader: Reader, urls: list[str], **opts) -> list[Page]:
+    """The pages of these addresses. YouTube is left out: its terms do not allow it for a hosted service."""
+    async def files() -> list[Page]:  # one after another: a PDF of 3,000 pages takes over 1 GB of memory
+        return [await reader.read(u, **opts) for u in urls if kind(u) == "file"]
+
+    def kind(url: str) -> str:
+        return "video" if is_video_site(url) else "file" if is_file(url) or "/pdf/" in urlsplit(url).path else "page"
+
+    pages, papers = await asyncio.gather(
+        reader.read_many([u for u in urls if kind(u) == "page"], **opts), files())
+    of = {"page": iter(pages), "file": iter(papers)}
+    found = [Page(url=u, ok=False, error=NO_VIDEOS) if is_video_site(u) else next(of[kind(u)]) for u in urls]
+    return [Page(url=p.url, ok=False, error=NO_VIDEOS) if p.ok and is_video_site(p.url) else p for p in found]
 
 
 async def within(work, deadline: float | None):
@@ -122,7 +155,7 @@ class Crawl:
         first = self.scope is None
         group = [self.queue.popleft() for _ in range(min(1 if first else BATCH, most, len(self.queue)))]
         self.reader.settings.per_host_delay = self.delay
-        pages = await within(self.reader.read_many(group, **opts), self.deadline)
+        pages = await within(read_all(self.reader, group, **opts), self.deadline)
         if pages is None:
             self.finished = self.out_of_time = True
             return []
@@ -136,7 +169,7 @@ class Crawl:
             # A folder without a page of its own can still have pages below it in the sitemap.
             self.start = page.url
             self.scope = Scope(group[0], page.url, self.files, self.skip)
-            self.delay = max(self.usual, crawl_delay(self.reader, page.url))
+            self.delay = max(self.usual, await crawl_delay(self.reader, page.url))
         found = []
         for page in pages:
             key = same(page.url)
